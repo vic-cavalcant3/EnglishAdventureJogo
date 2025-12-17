@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Board Game</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Irish+Grover&family=Itim&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="icon" type="image/png" href="../imgs/logo.png" />
+
+    <style>
+         * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', cursive;
+    }
+
+    html, body {
+      overflow: hidden; /* Desativa a rolagem */
+      width: 100%;
+      height: 100%;
+    }
+
+    .fundo {
+      width: 100%;
+      height: 100vh;
+      object-fit: cover;
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 0;
+    }
+        .topo {
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 70px;
+            display: flex; justify-content: center; align-items: center;
+            padding: 0 40px; background: transparent;
+            font-family: "Irish Grover", sans-serif;
+            color: white; z-index: 10;
+        }
+        .titulo {
+            position: absolute; left: 50%;
+            transform: translateX(-50%);
+            font-size: 28px; color: #ffffffd8;
+            letter-spacing: 2px;
+            font-family: "Irish Grover", sans-serif;
+        }
+        .sair {
+            position: absolute; right: 40px;
+            display: flex; align-items: center; justify-content: center;
+            text-decoration: none;
+        }
+        .sair img {
+            width: 28px; height: 28px;
+            transition: 0.2s;
+        }
+        .sair img:hover { transform: scale(1.1); }
+
+        /* NOVO AJUSTE: Centralização fixa para main-content */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 5;
+            
+            /* Centralização fixa com position: absolute */
+            position: absolute; 
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%); 
+        }
+
+        .question-container {
+            width: 650px;
+            background: rgba(255,255,255,0.70);
+            padding: 40px;
+            border-radius: 25px;
+            backdrop-filter: blur(6px);
+            box-shadow: 0 4px 25px rgba(0,0,0,0.25);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 5;
+            transition: padding 0.3s ease; /* Transição para o novo estilo */
+        }
+        
+        /* NOVO ESTILO PARA RECOLHER O CONTAINER APÓS RESPOSTA */
+        .question-container.answered {
+            padding-top: 25px; 
+            padding-bottom: 25px; 
+        }
+        /* ---------------------------------------------------- */
+
+        .instruction {
+            font-size: 18px;
+            color: #444;
+            margin-bottom: 10px;
+        }
+
+        .question-phrase {
+            font-size: 28px;
+            font-weight: 600;
+            color: #222;
+            margin-bottom: 35px;
+        }
+
+        .options {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .option-btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 40px;
+            background: #3b2a20;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .option-btn:hover {
+            transform: scale(1.03);
+            background: #2c1e15;
+        }
+
+        /* ---------------------------------------------------- */
+        /* ESTILOS DE FEEDBACK (VERDE/VERMELHO) */
+        .option-btn.selected-correct {
+            background: #388e3c; 
+        }
+
+        .option-btn.selected-correct:hover {
+            background: #388e3c; 
+            transform: scale(1.03);
+        }
+
+        .option-btn.selected-wrong {
+            background: #ac2a2a; 
+        }
+
+        .option-btn.selected-wrong:hover {
+            background: rgb(172, 42, 42); 
+            transform: scale(1.03);
+        }
+
+        .option-btn.show-correct {
+            background: #388e3c; 
+            border: 3px solid #388e3c; 
+        }
+
+        .option-btn.show-correct:hover {
+            background: #388e3c; 
+        }
+
+        .correct {
+            background: #3b2a20;
+        }
+        .correct:hover {
+            background: #2c1e15;
+        }
+        /* ---------------------------------------------------- */
+        
+        /* ESTILO PARA O BOTÃO PROSSEGUIR */
+        #next-phase-btn-outside {
+            width: 280px; 
+            background: #7d583b; 
+            padding: 10px; 
+            border-radius: 40px; 
+            margin-top: 25px; 
+            display: none; 
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s ease;
+            border: none;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        #next-phase-btn-outside:hover {
+            background: #a36b41; 
+            transform: scale(1.03); 
+        }
+
+        /* ---------------------------------------------------- */
+
+        #feedback {
+            margin-top: 15px;
+            font-size: 20px; font-weight: bold;
+        }
+
+        .bottom-left {
+            position: absolute; left: 0; bottom: 60px;
+            display: flex; align-items: center; gap: 10px;
+           
+
+        }
+
+        .pocao {
+            position: absolute; bottom: 60px; right: 0;
+            display: flex; flex-direction: column;
+            align-items: flex-end; gap: 5px;
+        }
+
+        .vocabulario-btn, .pocao-btn {
+            display: flex; align-items: center; justify-content: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.95);
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.3);
+            transition: 0.2s; font-size: 16px; font-weight: 600;
+            padding: 20px 50px;
+        }
+        .vocabulario-btn {
+            border-radius: 0 39px 39px 0; padding: 20px 80px;
+        }
+        .pocao-btn {
+            border-radius: 39px 0 0 39px;
+        }
+        .vocabulario-btn:hover, .pocao-btn:hover { transform: scale(1.05); }
+
+        .help {
+            color: white; font-size: 14px; font-weight: 500; margin-right: 30px;
+        }
+
+        /* XP */
+        .xp-container {
+     position: relative;
+    margin-top: 20px;  /* ajuste como quiser */
+    left: 0;
+    bottom: 0;
+
+    width: 250px;
+    padding: 20px; /* REMOVIDO */
+    border: 3px solid #818181;
+    z-index: 10;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px; /* pequeno espaço ideal */
+    background-color: #818181;
+}
+
+
+.xp-container.segunda {
+     margin-top: 40px;
+}
+
+
+.dragon-box {
+    position: relative;
+    height: 0; /* truque: dragão ignora o padding */
+}
+
+.dragon {
+    width: 45px;
+    position: absolute;
+    top: -32px;             /* cola na barra */
+    left: 0%;               /* começa exatamente no início */
+    transform: translate(-50%, 0);  /* só ajusta o centro */
+    transition: left 0.4s ease;
+}
+
+#dragon2 {
+    left: -65px !important; /* mais perto da barra */
+    top: -35px;
+}
+
+
+.xp-bar {
+    width: 100%;
+    height: 18px;
+    background: #f4e3c7;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.xp-fill {
+    height: 100%;
+    width: 0%;
+    background: #4a2b17;
+    transition: width 0.4s ease;
+}
+
+        .vocabulario-btn img { margin-left: 60%; }
+        .pocao-btn img { margin-right: 36%; }
+
+        .quadro {
+      position: relative;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1;
+    }
+
+    .quadrado {
+      background-color: rgba(255, 255, 255, 0.85);
+      width: 90%;
+      max-width: 900px;
+      padding: 80px;
+      border-radius: 20px;
+      text-align: center;
+      font-size: 25px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      display: flex;
+    flex-direction: column;
+    align-items: center;
+    }
+
+    .boneca {
+      position: absolute;
+      bottom: 80px;
+      left: 370px;
+      width: 150px;
+      z-index: 2;
+    }
+
+    .btn{
+        color: #764d31;
+        padding-top: 20px;
+    }
+
+    .link-transicao{
+        color: #ededed;
+        margin-top: 40px;
+        background-color: #764d31;
+        text-decoration: none;
+        padding: 5px 30px;
+        font-size: 20px;
+        border-radius: 20px;
+    }
+
+    .link-transicao:hover{
+        background-color:#4a2b17;
+    }
+    /* =====================================================
+  RESPONSIVIDADE
+===================================================== */
+
+body {
+  overflow-x: hidden;
+}
+
+/* -------- TABLETS E CELULARES -------- */
+@media (max-width: 768px) {
+
+  html, body {
+    height: auto;
+    overflow-y: auto;
+  }
+
+  /* Fundo acompanha o conteúdo */
+  .fundo {
+    position: fixed;
+    height: 100%;
+  }
+
+  /* Header não sobrepõe */
+  .topo {
+    position: relative;
+    height: auto;
+    padding: 15px 20px;
+  }
+
+  .titulo {
+    position: static;
+    transform: none;
+    text-align: center;
+  }
+
+  .sair {
+    top: 15px;
+    right: 20px;
+  }
+
+  /* Remove trava do 100vh */
+  .quadro {
+    height: auto;
+    min-height: 100vh;
+    padding-top: 120px;
+    padding-bottom: 200px;
+    align-items: flex-start;
+  }
+
+  /* Container central flui normalmente */
+  .quadrado {
+    width: 92%;
+    padding: 35px;
+  }
+
+  /* Boneca nunca invade XP */
+  .boneca {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    margin: 25px auto;
+    display: block;
+  }
+
+  /* Duas barras de XP sempre visíveis */
+  .xp-container,
+  .xp-container.segunda {
+    position: relative;
+    margin-top: 25px;
+    width: 100%;
+    max-width: 260px;
+  }
+
+  /* Botões deixam de ser fixos */
+  .bottom-left,
+  .pocao {
+    position: relative;
+    bottom: auto;
+    left: auto;
+    right: auto;
+    width: 100%;
+    margin-top: 35px;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .pocao {
+    align-items: center;
+  }
+
+  .vocabulario-btn,
+  .pocao-btn {
+    width: 85%;
+    border-radius: 25px;
+  }
+
+  .help {
+    margin-right: 0;
+    text-align: center;
+  }
+}
+
+/* -------- CELULARES PEQUENOS -------- */
+@media (max-width: 420px) {
+
+  .quadrado {
+    font-size: 16px;
+    padding: 25px;
+  }
+
+  .xp-container,
+  .xp-container.segunda {
+    max-width: 220px;
+  }
+
+  /* Boneca some para não poluir */
+  .boneca {
+    display: none;
+  }
+}
+
+    </style>
+</head>
+
+<body>
+    <img class="fundo" src="img/fundo2.png" alt="">
+    
+    <header class="topo">
+        <h1 class="titulo">Entenda seu jogo</h1>
+        <a href="#" class="sair"><img src="img/sair.png" alt="Sair" /></a>
+    </header>
+
+    <section class="quadro">
+    <div class="quadrado">
+        <p style="color: #a36b41;">Seus acertos ajudam ele a recuperar a voz, enquanto seus erros fortalece o feitiço do loki, diminuindo a barra.</p>
+
+        <!-- BARRA 1 -->
+        <div class="xp-container">
+            <div class="dragon-box">
+                <img src="img/dragao.png" class="dragon" id="dragon1" />
+            </div>
+
+            <div class="xp-bar">
+                <div class="xp-fill" id="xp-fill1"></div>
+            </div>
+        </div>
+
+        <!-- BARRA 2 -->
+        <div class="xp-container segunda">
+            <div class="dragon-box">
+                <img src="img/dragao.png" class="dragon" id="dragon2" />
+            </div>
+
+            <div class="xp-bar">
+                <div class="xp-fill" id="xp-fill2"></div>
+            </div>
+        </div>
+        <a href="parte6.html" class="link-transicao" id="btnProximo">Avançar</a>
+
+    </div>
+</section>
+
+
+
+
+    <div class="bottom-left">
+        <button class="vocabulario-btn">
+            <span>Dicionário</span>
+            <img src="img/dicionario.png" alt="Vocabulário" />
+        </button>
+    </div>
+
+    <div class="pocao">
+        <span class="help">Precisa de ajuda?</span>
+        <button class="pocao-btn">
+            <img src="img/poção.png" alt="Poção" />
+            <span class="btn-text">POÇÃO</span>
+        </button>
+    </div>
+<audio id="somClique" src="som/clicar.mp3" preload="auto"></audio>
+
+    <script>
+       const botao = document.getElementById("btnProximo");
+const som = document.getElementById("somClique");
+
+som.load(); // pré-carrega
+
+botao.addEventListener("click", (e) => {
+    e.preventDefault(); // impede a navegação instantânea
+
+    som.currentTime = 0;
+    som.play();
+
+    setTimeout(() => {
+        window.location.href = botao.getAttribute("href");
+    }, 150); // tempo perfeito p/ som sair rápido
+});
+        function atualizarXP(id, percent) {
+    document.getElementById("xp-fill" + id).style.width = percent + "%";
+    document.getElementById("dragon" + id).style.left = percent + "%";
+}
+/* TESTE – pode apagar depois */
+atualizarXP(1,50); // barra de cima = 40%
+atualizarXP(2, 15); // barra de baixo = 15%
+</script>
+
+
+</body> 
+</html>

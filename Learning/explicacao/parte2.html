@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+
+    <link href="https://fonts.googleapis.com/css2?family=Irish+Grover&family=Itim&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="icon" type="image/png" href="img/logo.png">
+    <title>English Adventure </title>
+
+
+    <style>
+         * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', cursive;
+    }
+
+    html, body {
+      overflow: hidden; /* Desativa a rolagem */
+      width: 100%;
+      height: 100%;
+    }
+
+    .fundo {
+      width: 100%;
+      height: 100vh;
+      object-fit: cover;
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 0;
+    }
+        .topo {
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 70px;
+            display: flex; justify-content: center; align-items: center;
+            padding: 0 40px; background: transparent;
+            font-family: "Irish Grover", sans-serif;
+            color: white; z-index: 10;
+        }
+        .titulo {
+            position: absolute; left: 50%;
+            transform: translateX(-50%);
+            font-size: 28px; color: #ffffffd8;
+            letter-spacing: 2px;
+            font-family: "Irish Grover", sans-serif;
+        }
+        .sair {
+            position: absolute; right: 40px;
+            display: flex; align-items: center; justify-content: center;
+            text-decoration: none;
+        }
+        .sair img {
+            width: 28px; height: 28px;
+            transition: 0.2s;
+        }
+        .sair img:hover { transform: scale(1.1); }
+
+        /* NOVO AJUSTE: Centralização fixa para main-content */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 5;
+            
+            /* Centralização fixa com position: absolute */
+            position: absolute; 
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%); 
+        }
+
+        .question-container {
+            width: 650px;
+            background: rgba(255,255,255,0.70);
+            padding: 40px;
+            border-radius: 25px;
+            backdrop-filter: blur(6px);
+            box-shadow: 0 4px 25px rgba(0,0,0,0.25);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 5;
+            transition: padding 0.3s ease; /* Transição para o novo estilo */
+        }
+        
+        /* NOVO ESTILO PARA RECOLHER O CONTAINER APÓS RESPOSTA */
+        .question-container.answered {
+            padding-top: 25px; 
+            padding-bottom: 25px; 
+        }
+        /* ---------------------------------------------------- */
+
+        .instruction {
+            font-size: 18px;
+            color: #444;
+            margin-bottom: 10px;
+        }
+
+        .question-phrase {
+            font-size: 28px;
+            font-weight: 600;
+            color: #222;
+            margin-bottom: 35px;
+        }
+
+        .options {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .option-btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 40px;
+            background: #3b2a20;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .option-btn:hover {
+            transform: scale(1.03);
+            background: #2c1e15;
+        }
+
+        /* ---------------------------------------------------- */
+        /* ESTILOS DE FEEDBACK (VERDE/VERMELHO) */
+        .option-btn.selected-correct {
+            background: #388e3c; 
+        }
+
+        .option-btn.selected-correct:hover {
+            background: #388e3c; 
+            transform: scale(1.03);
+        }
+
+        .option-btn.selected-wrong {
+            background: #ac2a2a; 
+        }
+
+        .option-btn.selected-wrong:hover {
+            background: rgb(172, 42, 42); 
+            transform: scale(1.03);
+        }
+
+        .option-btn.show-correct {
+            background: #388e3c; 
+            border: 3px solid #388e3c; 
+        }
+
+        .option-btn.show-correct:hover {
+            background: #388e3c; 
+        }
+
+        .correct {
+            background: #3b2a20;
+        }
+        .correct:hover {
+            background: #2c1e15;
+        }
+        /* ---------------------------------------------------- */
+        
+        /* ESTILO PARA O BOTÃO PROSSEGUIR */
+        #next-phase-btn-outside {
+            width: 280px; 
+            background: #7d583b; 
+            padding: 10px; 
+            border-radius: 40px; 
+            margin-top: 25px; 
+            display: none; 
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s ease;
+            border: none;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        #next-phase-btn-outside:hover {
+            background: #a36b41; 
+            transform: scale(1.03); 
+        }
+
+        /* ---------------------------------------------------- */
+
+        #feedback {
+            margin-top: 15px;
+            font-size: 20px; font-weight: bold;
+        }
+
+        .bottom-left {
+            position: absolute; left: 0; bottom: 60px;
+            display: flex; align-items: center; gap: 10px;
+            border: rgb(215, 215, 215) solid;
+            padding: 10px;
+
+        }
+
+        .pocao {
+            position: absolute; bottom: 60px; right: 0;
+            display: flex; flex-direction: column;
+            align-items: flex-end; gap: 5px;
+        }
+
+        .vocabulario-btn, .pocao-btn {
+            display: flex; align-items: center; justify-content: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.95);
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.3);
+            transition: 0.2s; font-size: 16px; font-weight: 600;
+            padding: 20px 50px;
+        }
+        .vocabulario-btn {
+            border-radius: 0 39px 39px 0; padding: 20px 80px;
+            
+        }
+        .pocao-btn {
+            border-radius: 39px 0 0 39px;
+        }
+        .vocabulario-btn:hover, .pocao-btn:hover { transform: scale(1.05); }
+
+        .help {
+            color: white; font-size: 14px; font-weight: 500; margin-right: 30px;
+        }
+
+        /* XP */
+        .xp-container {
+            position: absolute; left: 20px; bottom: 170px;
+            width: 200px; height: 40px; z-index: 10;
+        }
+        .xp-bar {
+            width: 100%; height: 18px;
+            background: #f4e3c7; border-radius: 10px; overflow: hidden;
+        }
+        .xp-fill {
+            height: 100%; width: 0%;
+            background: #4a2b17; transition: width 0.4s ease;
+        }
+        .dragon {
+            position: absolute; width: 50px;
+            top: -40px; left: 0; padding-left: 10px;
+            transition: left 0.4s ease;
+        }
+        .vocabulario-btn img { margin-left: 60%; }
+        .pocao-btn img { margin-right: 36%; }
+
+        .quadro {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1;
+    }
+
+    .quadrado {
+      background-color: rgba(255, 255, 255, 0.85);
+      width: 90%;
+      max-width: 900px;
+      padding: 80px;
+      border-radius: 20px;
+      text-align: center;
+      font-size: 25px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .boneca {
+      position: absolute;
+      bottom: 180px;
+      left: 370px;
+      width: 150px;
+      z-index: 2;
+    }
+
+    .btn{
+        color: #764d31;
+        padding-top: 20px;
+    }
+    .link-transicao{
+        color: #ededed;
+        margin-top: 40px;
+        background-color: #764d31;
+        text-decoration: none;
+        padding: 5px 30px;
+        font-size: 20px;
+        border-radius: 20px;
+        display: inline-block;
+    margin-left: auto;
+    margin-right: auto; 
+    }
+
+    .link-transicao:hover{
+        background-color:#4a2b17;
+    }
+/* ================= RESPONSIVIDADE CORRETIVA (SEM ALTERAR DESIGN) ================= */
+
+/* Evita cortes laterais */
+body {
+  overflow-x: hidden;
+}
+
+/* ---------- TABLETS ---------- */
+@media (max-width: 900px) {
+
+  .quadro {
+    position: relative;
+    height: auto;
+    padding-top: 120px;
+    padding-bottom: 120px;
+  }
+
+  .quadrado {
+    margin: 0 auto;
+  }
+
+  .bottom-left,
+  .pocao {
+    position: relative;
+    bottom: auto;
+    left: auto;
+    right: auto;
+    margin-top: 20px;
+    justify-content: center;
+  }
+}
+
+/* ---------- CELULARES ---------- */
+@media (max-width: 600px) {
+
+  html, body {
+    height: auto;
+    overflow-y: auto;
+  }
+
+  /* Header não sobrepõe */
+  .topo {
+    position: relative;
+    height: auto;
+    padding: 15px;
+  }
+
+  .titulo {
+    position: static;
+    transform: none;
+    text-align: center;
+  }
+
+  .sair {
+    top: 15px;
+    right: 15px;
+  }
+
+  /* Área principal vira fluxo normal */
+  .quadro {
+    position: relative;
+    height: auto;
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
+
+  .quadrado {
+    width: 92%;
+  }
+
+  /* Boneca não invade conteúdo */
+  .boneca {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    margin: 20px auto;
+    display: block;
+  }
+
+  /* XP sempre visível */
+  .xp-container {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    margin: 20px auto;
+  }
+
+  /* Botões em coluna */
+  .bottom-left,
+  .pocao {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .vocabulario-btn,
+  .pocao-btn {
+    width: 85%;
+    border-radius: 20px;
+  }
+
+  .help {
+    margin-right: 0;
+    text-align: center;
+  }
+}
+
+/* ---------- TELAS MUITO PEQUENAS ---------- */
+@media (max-width: 420px) {
+
+  .quadrado {
+    font-size: 16px;
+  }
+
+  .xp-container {
+    width: 130px;
+  }
+}
+
+
+
+    </style>
+</head>
+
+<body>
+    <img class="fundo" src="img/fundo2.png" alt="">
+    
+    <header class="topo">
+                <h1 class="titulo">Entenda seu jogo</h1>
+
+        <a href="#" class="sair"><img src="img/sair.png" alt="Sair" /></a>
+    </header>
+
+    <section class="quadro">
+    <div class="quadrado">
+      <p style="color: #a36b41;">O dicionário possui todas palavras novas e que podem te ajudar a formar frases.</p>
+      <a href="parte3.html" class="link-transicao" id="btnProximo">Próximo</a>
+      <div class="botoes">
+</div>
+    </div>
+  </section>
+
+
+    <div class="bottom-left">
+        <button class="vocabulario-btn">
+            <span>Dicionário</span>
+            <img src="img/dicionario.png" alt="Vocabulário" />
+        </button>
+    </div>
+
+    </div>
+    <audio id="somClique" src="som/clicar.mp3" preload="auto"></audio>
+
+    <script>
+       const botao = document.getElementById("btnProximo");
+const som = document.getElementById("somClique");
+
+som.load(); // pré-carrega
+
+botao.addEventListener("click", (e) => {
+    e.preventDefault(); // impede a navegação instantânea
+
+    som.currentTime = 0;
+    som.play();
+
+    setTimeout(() => {
+        window.location.href = botao.getAttribute("href");
+    }, 150); // tempo perfeito p/ som sair rápido
+});
+
+
+
+        const questionContainer = document.querySelector(".question-container"); 
+        const feedback = document.getElementById("feedback");
+        const options = document.querySelectorAll(".option-btn");
+        const nextBtn = document.getElementById("next-phase-btn-outside"); 
+
+        const phasePoints = {
+            1: { 
+                // **AJUSTE AQUI:** 4 XP para acerto
+                correct: 4, 
+                // **AJUSTE AQUI:** -4 XP para erro
+                wrong: -4 
+            }
+        };
+
+        let xp = parseInt(localStorage.getItem("xp")) || 0;
+        const maxXP = 100;
+        updateXPBar();
+
+        function updateXPBar() {
+            const fill = document.getElementById("xp-fill");
+            const dragon = document.getElementById("dragon");
+            let percent = Math.min((xp / maxXP) * 100, 100);
+            fill.style.width = percent + "%";
+            // Ajusta a posição do dragão (20px é metade da largura do dragão + padding)
+            dragon.style.left = `calc(${percent}% - 20px)`; 
+        }
+
+        function giveXP(isCorrect) {
+            const points = phasePoints[1];
+            xp += isCorrect ? points.correct : points.wrong;
+            if (xp < 0) xp = 0;
+            localStorage.setItem("xp", xp);
+            updateXPBar();
+        }
+
+        // Função para desabilitar todos os botões de opção
+        function disableOptions() {
+            options.forEach(btn => {
+                btn.disabled = true;
+            });
+        }
+
+        // Listener para o botão Avançar
+        nextBtn.addEventListener("click", () => {
+            // Este evento será chamado apenas uma vez devido à flag { once: true }
+            window.location.href = "F2P2.html"; 
+        }, { once: true });
+
+
+        options.forEach(btn => {
+            btn.addEventListener("click", () => {
+                // Se já clicou, não faça nada (botões já desabilitados)
+                if (btn.disabled) return; 
+
+                disableOptions();
+                const isCorrect = btn.classList.contains("correct");
+
+                if (isCorrect) {
+                    feedback.textContent = "✔ Resposta correta! ";
+                    feedback.style.color = "#266d2a";
+                    btn.classList.add("selected-correct");
+                    giveXP(true);
+                } else {
+                    feedback.textContent = "✖ Resposta errada! ";
+                    feedback.style.color = "#b71c1c";
+                    btn.classList.add("selected-wrong");
+                    giveXP(false);
+                    // Mostra a resposta correta se o usuário errou
+                    document.querySelector(".option-btn.correct").classList.add("show-correct");
+                }
+
+                // Desativa o hover e o cursor de todos os botões após a resposta
+                options.forEach(option => {
+                    option.style.pointerEvents = 'none';
+                });
+
+                // Adiciona a classe para recolher o padding.
+                questionContainer.classList.add("answered");
+
+                // MOSTRA O BOTÃO DE PROSSEGUIR
+                nextBtn.style.display = "block";
+            });
+        });
+    </script>
+
+</body> 
+</html>

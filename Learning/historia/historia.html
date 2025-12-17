@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vídeo Interativo com Chuva</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      height:100vh;
+      width:100vw;
+      font-family:'Poppins',sans-serif;
+      overflow:hidden;
+      position:relative;
+   
+}
+
+
+    
+    /* Vídeo de fundo */
+    #backgroundVideo {
+      position: fixed;
+      top:0;
+      left:0;
+      width:100vw;
+      height:100vh;
+      object-fit: cover;
+      z-index: 0;
+    }
+    /* Overlay escuro */
+    body::before {
+      content:'';
+      position: fixed;
+      top:0;
+      left:0;
+      width:100vw;
+      height:100vh;
+      background-color: rgba(0,0,0,0.45);
+      z-index: 1;
+    }
+    #fadeLayer {
+      position: fixed;
+      top:0;
+      left:0;
+      width:100vw;
+      height:100vh;
+      background-color: black;
+      opacity: 0;
+      transition: opacity 0.7s ease;
+      pointer-events: none;
+      z-index: 2;
+    }
+    #skipButton {
+      position: fixed;
+      top: 20px;
+      right: 25px;
+      z-index: 6;
+      background: rgba(255,255,255,0.85);
+      color: black;
+      padding: 10px 20px;
+      font-size: 1.1rem;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+    #skipButton:hover {
+      background: white;
+    }
+    #finalSlide {
+      display: none;
+      z-index: 5;
+      position: fixed;
+      top:0;
+      left:0;
+      width:100vw;
+      height:100vh;
+      background: rgb(0,0,0);
+      backdrop-filter: blur(4px);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 30px;
+    }
+    #finalText {
+      font-size: clamp(1.2rem, 3vw, 1.9rem);
+      width: 80%;
+      max-width: 800px;
+      min-height: 120px;
+    }
+    #finalButton {
+      margin-top: 30px;
+      background: #f0dfbc;
+      padding: 15px 30px;
+      border: none;
+      border-radius: 150px;
+      font-size: clamp(1rem, 3vw, 1.3rem);
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+    #finalButton:hover {
+      background: #ffe29e;
+    }
+    .game-container {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+    }
+    .bottom-bar {
+      background-color: rgba(59, 50, 42, 0.35);
+      min-height: 80px;
+      width: 100%;
+      position: absolute;
+      bottom:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:15px;
+      gap:20px;
+      z-index:10;
+    }
+    .nav-arrow {
+      font-size: clamp(30px, 6vw, 48px);
+      color: white;
+      cursor: pointer;
+      opacity: 0.8;
+      transition: 0.3s;
+      user-select: none;
+    }
+    .nav-arrow:hover { opacity: 1; }
+    #dynamicText {
+      flex:1;
+      text-align:center;
+      color:white;
+      font-size: clamp(1rem,2.5vw,1.5rem);
+      padding: 0 20px;
+      line-height:1.4;
+    }
+    @media (max-width: 600px) {
+      #skipButton { font-size:0.9rem; padding:8px 14px; right:15px; top:15px; }
+      .bottom-bar { padding:10px; min-height:70px; gap:12px; }
+      #dynamicText { padding:0 10px; font-size:1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Botão pular -->
+  <div id="skipButton" onclick="skipToFinal()">Pular</div>
+
+  <!-- Vídeo de fundo -->
+  <video id="backgroundVideo" autoplay loop playsinline></video>
+
+
+
+  <div id="fadeLayer"></div>
+
+  <div id="finalSlide">
+    <p id="finalText"></p>
+   <button id="finalButton" onclick="window.location.href='../explicacao/parte1.html'">
+    Vamos ajudar Fyr
+</button>
+  </div>
+
+  <div class="game-container">
+    <footer class="bottom-bar">
+      <span class="nav-arrow" onclick="previous()">←</span>
+      <p id="dynamicText"></p>
+      <span class="nav-arrow" onclick="next()">→</span>
+    </footer>
+  </div>
+
+  <script>
+  
+let rainAudio;
+
+document.addEventListener("DOMContentLoaded", () => {
+    // cria o áudio, mas NÃO toca ainda
+    rainAudio = new Audio("audios/rain_thunder.mp3");
+    rainAudio.loop = true;
+    rainAudio.volume = 1;
+
+    // primeira interação libera o som
+    const startAudio = () => {
+        rainAudio.play().catch(()=>{});
+        document.removeEventListener("click", startAudio);
+    };
+
+    // qualquer clique libera o áudio IMEDIATAMENTE no texto 1
+    document.addEventListener("click", startAudio);
+});
+    const videos = [
+      "videos/dragaolendofeliz.mp4",
+      "videos/dragaoassustado.mp4",
+      "videos/tentandofalar.mp4",
+      null
+    ];
+    const textos = [
+      "Em uma noite comum Fyr estava estudando quando recebeu uma visita inesperada.",
+      "Loki, um inimigo antigo do dragão, apareceu e derramou uma maldição na vila.",
+      "Fyr perdera sua voz, seus encantos e runas que protegiam a vila foram bagunçados.",
+      ""
+    ];
+    const finalMessage = "A vila ficou completamente bagunçada e desprotegida. Loki trocou o idioma dos encantamentos e para piorar: deixou todas as frases fora de ordem. Fyr precisa de nossa ajuda para recuperar as runas e então reestabelecer a ordem correta dos encantamentos.";
+
+    let index = 0;
+
+    const videoEl = document.getElementById("backgroundVideo");
+    const textEl = document.getElementById("dynamicText");
+    const fadeLayer = document.getElementById("fadeLayer");
+    const finalSlide = document.getElementById("finalSlide");
+    const finalText = document.getElementById("finalText");
+    const skipButton = document.getElementById("skipButton");
+    const rainSound = document.getElementById("rainSound");
+
+    function updateContent() {
+      if (videos[index] === null) {
+        videoEl.style.display = "none";
+        document.querySelector(".bottom-bar").style.display = "none";
+        skipButton.style.display = "none";
+        showFinalSlide();
+        return;
+      }
+      finalSlide.style.display = "none";
+      skipButton.style.display = "block";
+      videoEl.style.display = "block";
+      document.querySelector(".bottom-bar").style.display = "flex";
+
+      videoEl.src = videos[index];
+      videoEl.play().catch(()=>{});
+      textEl.textContent = textos[index];
+    }
+
+    function typeWriter(text, element, speed = 40) {
+      let i = 0;
+      element.textContent = "";
+      const interval = setInterval(() => {
+        element.textContent += text.charAt(i);
+        i++;
+        if (i >= text.length) clearInterval(interval);
+      }, speed);
+    }
+
+    function showFinalSlide() {
+      finalSlide.style.display = "flex";
+      typeWriter(finalMessage, finalText);
+    }
+
+    async function transitionTo(newIndex) {
+      fadeLayer.style.opacity = "1";
+      await new Promise(r => setTimeout(r, 700));
+
+      index = newIndex;
+      updateContent();
+
+      fadeLayer.style.opacity = "0";
+    }
+
+    function next() {
+      transitionTo((index + 1) % videos.length);
+    }
+    function previous() {
+      transitionTo((index - 1 + videos.length) % videos.length);
+    }
+    function skipToFinal() {
+      transitionTo(videos.length - 1);
+    }
+
+    updateContent();
+  </script>
+
+</body>
+</html>
