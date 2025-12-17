@@ -54,7 +54,7 @@ O aplicativo mobile tem como finalidade:
 * Verificar se o aluno está **avançando de nível**
 * Exibir informações de desempenho e evolução
 
-> 🔗 O aplicativo mobile está disponível em um repositório separado.
+> 🔗 (https://github.com/vic-cavalcant3/EnglishAdventureMobile)
 
 ---
 
