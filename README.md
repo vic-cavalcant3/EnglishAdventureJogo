@@ -46,6 +46,16 @@ Cada fase só é liberada após a conclusão da anterior.
 
 ---
 
+## 🌐 Acesso ao Jogo
+
+Você pode jogar o **EnglishAdventure Web** no link abaixo:  
+
+> 🔗 [http://englishadvevnture.rf.gd/](#)
+
+> ⚠️ Observação: o jogo é **responsivo apenas para desktop**. A experiência em tablets ou smartphones pode não estar otimizada.
+
+---
+
 ## 📱 Aplicativo Mobile (Repositório Separado)
 
 O aplicativo mobile tem como finalidade:
